@@ -1705,3 +1705,12 @@ Lot 624 — construire l'ingestion vectorielle reproductible des seuls chunks au
 - Le corpus chunks/manifeste/vecteurs reste vide; les 293 PDF et la sauvegarde complète du manuel demeurent des points de gouvernance à trancher.
 - CI sur le HEAD documentaire antérieur `84233bd49d33497231a921bbeb41490c9f43366f` était queued au contrôle. Les workflows doivent être observés au SHA exact de ce nouvel ajout documentaire avant toute déclaration de validation.
 - Aucun changement `main`, fusion, Supabase/Auth/RLS/schéma/abonnement/paiement, ni production.
+
+
+### Lot 735 — audit de continuité, validation CI et reste à faire — 04/12/2026
+- Audit de l'état PR/CI au HEAD `93f28756a77254aa2ed329c2486796b174f2fa49`: PR #23 open/draft/non-merged, mergeable=true; base/main SHA `fadae5ee13fa89c47dd6a567d6db4c15df34a19c` inchangée.
+- CI exacte sur ce HEAD : 4/4 workflows success. CI principale `47354902419` (jobs validation structurelle/pédagogique et Professeur IA autonomes success), PostgreSQL consentement `47354902327`, découverte `47354902250`, ملتقى الطلاب `47354902249` tous success.
+- Rapport consolidé `docs/CONTINUITE_LOT_735_AUDIT_TRAVAUX_RESTANTS.md` : recense les Lots 731–734 accomplis, leur statut de validation et sépare les bloqueurs gouvernance, prérequis techniques et actions interdites sans approbation.
+- Restent des décisions bloquantes : droits/exposition des 293 PDF et sauvegarde complète du manuel dans dépôt public, visibilité/historique du dépôt, éléments de provenance et données/fixtures antérieurement inventoriés. Ces points ne peuvent être éliminés par la CI verte.
+- Restent en préparation : configuration distincte `RAG_ASSET_ORIGIN` après autorisation, E2E en preview réel, solution ou acceptation documentée du risque de publication non atomique chunks/manifeste (Lot 728), validation d'un corpus non vide/licencié avant ingestion.
+- Aucun déploiement ou configuration Cloudflare, aucune fusion/changement main, aucun changement Supabase/Auth/RLS/schéma/abonnement/paiement, aucune suppression/privatisation/réécriture Git, aucun OCR/ingestion/embedding réel.
