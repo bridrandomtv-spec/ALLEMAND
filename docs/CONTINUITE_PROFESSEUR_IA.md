@@ -1722,3 +1722,17 @@ Lot 624 — construire l'ingestion vectorielle reproductible des seuls chunks au
 - Risque encore présent dans `tools/ingest_corpus_rag.py` : chunks puis manifeste remplacés par deux opérations distinctes. Une interruption entre elles peut laisser deux générations désynchronisées. Les contrôles de hash sont fail-closed mais peuvent causer une indisponibilité. Aucun test de fault-injection explicite de cette fenêtre n’a été trouvé dans `tests/test_ingest_corpus_rag.py`.
 - Rapport : `docs/CONTINUITE_LOT_736_AUDIT_PUBLICATION_RAG.md`. Recommandation : architecture génération immuable + pointeur actif atomique, ou acceptation explicite du risque avant ingestion réelle; examiner les consommateurs Worker avant modification de format.
 - Audit uniquement; aucun test fault-injection exécuté, aucun PDF/OCR/ingestion/embedding, aucune API Workers AI, aucun réglage Cloudflare/déploiement, aucune fusion/changement main, aucune action Supabase/Auth/RLS/schéma/paiement.
+
+
+---
+
+## Lot 737 — Contrat de publication RAG (4 décembre 2026)
+
+- Rapport : `docs/CONTINUITE_LOT_737_CONTRAT_PUBLICATION_RAG.md`.
+- Revue statique producteur/Worker/tests : double validation des droits confirmée ; SHA-256 complet et déduplication confirmés ; le Worker refuse une paire chunks/manifeste incohérente ; les vecteurs sont liés aux empreintes des chunks et du manifeste.
+- Défaut de disponibilité documenté : le producteur remplace les chunks puis le manifeste dans deux opérations distinctes. Une interruption entre les deux laisse une génération incohérente ; le Worker échoue fermé en `503`, ce qui évite l'acceptation silencieuse mais peut rendre le RAG indisponible jusqu'à réparation.
+- Aucun test de panne injectée entre les deux remplacements identifié. Recommandation pour un lot futur : générations immuables + bascule par un unique pointeur actif, après revue coordonnée du Worker et du constructeur vectoriel. Aucun changement de format réalisé.
+- Artefacts au HEAD audité : 0 document, 0 chunk, 0 vecteur.
+- CI du HEAD `8e0e27ae2b5e849978d0e7b8bb8c53c341752958` au moment du relevé : trois workflows PostgreSQL réussis et validation structurelle/pédagogique réussie ; CI principale `47355851759` encore en cours à l'étape d'audit PDF. Ne pas présenter ce HEAD comme entièrement vert avant la conclusion du job IA.
+- Risques persistants : 293 PDF dans le dépôt public avec accès Raw direct possible ; droits non confirmés ; E2E JWT preview non réalisé ; variable effective `RAG_ASSET_ORIGIN` non consultée ; corpus vide.
+- Aucun changement `main`, aucune fusion, aucun déploiement, aucune modification Cloudflare ou Supabase/Auth/RLS/schéma/abonnement/paiement ; aucun OCR, ingestion ou embedding.
