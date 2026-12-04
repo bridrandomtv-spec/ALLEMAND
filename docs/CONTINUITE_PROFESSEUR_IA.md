@@ -1736,3 +1736,17 @@ Lot 624 — construire l'ingestion vectorielle reproductible des seuls chunks au
 - CI du HEAD `8e0e27ae2b5e849978d0e7b8bb8c53c341752958` au moment du relevé : trois workflows PostgreSQL réussis et validation structurelle/pédagogique réussie ; CI principale `47355851759` encore en cours à l'étape d'audit PDF. Ne pas présenter ce HEAD comme entièrement vert avant la conclusion du job IA.
 - Risques persistants : 293 PDF dans le dépôt public avec accès Raw direct possible ; droits non confirmés ; E2E JWT preview non réalisé ; variable effective `RAG_ASSET_ORIGIN` non consultée ; corpus vide.
 - Aucun changement `main`, aucune fusion, aucun déploiement, aucune modification Cloudflare ou Supabase/Auth/RLS/schéma/abonnement/paiement ; aucun OCR, ingestion ou embedding.
+
+
+---
+
+## Lot 738 — Sauvegarde du manuel et exposition GitHub (4 décembre 2026)
+
+- Rapport : `docs/CONTINUITE_LOT_738_AUDIT_SAUVEGARDE_MANUEL_PUBLIC.md`.
+- Vérification API GitHub : dépôt `bridrandomtv-spec/ALLEMAND` public ; arbre audité de 1 491 entrées, dont 293 PDF (264 dans `docs/archive/documents/`, 29 à la racine).
+- Exposition critique supplémentaire : `docs/private/buch_pages_full.json` est présent dans le dépôt public malgré son nom de répertoire et la règle `.assetsignore`. Il contient 212 pages et 533 lignes de texte du manuel 2AS « Vorwärts mit Deutsch » ; blob `3114e3024995b7c7a9f22fcbdfc78218742f2084`. `.assetsignore` l'exclut du bundle Cloudflare, mais n'empêche pas son accès via le dépôt GitHub public.
+- Distinction vérifiée : `biblio.js` charge `assets/bdd/buch_pages.json`, pas la sauvegarde. Le fichier actif ne contient que les corps des cinq pages gratuites 5, 6, 7, 10 et 25 ; les pages verrouillées ont des lignes vides. Aucune fuite du corps complet via ce fichier actif n'a été constatée.
+- Les 293 PDF restent eux aussi accessibles directement depuis le dépôt public malgré leur suspension dans l'interface et leur exclusion des actifs statiques.
+- Décision requise avant action : confirmer les droits et la rétention, puis autoriser explicitement le retrait/déplacement de la sauvegarde et, si nécessaire, le traitement de l'historique Git. Un simple commit de suppression ne révoquerait pas les anciennes versions publiques.
+- CI du HEAD de départ `61729ebe56d9178c372db11d9319fc31461e489f` : 4/4 workflows pull_request réussis (CI principale + trois PostgreSQL).
+- Aucun fichier supprimé/déplacé, aucune visibilité modifiée, aucune réécriture d'historique, aucun code applicatif changé, aucune production/Supabase modifiée, aucune ingestion ou embedding.
