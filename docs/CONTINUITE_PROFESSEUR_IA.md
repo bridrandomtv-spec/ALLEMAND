@@ -1688,3 +1688,12 @@ Lot 624 — construire l'ingestion vectorielle reproductible des seuls chunks au
 - CI sur HEAD code `61bf6942d1a21356d88c793f6ce006a2b87214fd` : aucun workflow run retourné au contrôle; ne pas considérer les tests comme exécutés/validés. PR #23 toujours draft/open/non merged; GitHub signalait `mergeable=false` et 424 commits ahead, 0 behind.
 - Aucune config Cloudflare ni déploiement, aucune action Supabase/Auth/RLS/schéma/paiement, aucun OCR/ingestion/embedding réel, aucun changement main/fusion. Droits PDF 293 et manuel intégral restent bloquants.
 - Lot 733 : suivre Actions sur HEAD, vérifier les tests IA/RAG au commit exact et corriger les failures avérées; ensuite checklist des vars d’environnement sans toucher Cloudflare.
+
+
+### Lot 733 — validation CI du routage RAG par environnement — 04/12/2026
+- HEAD documentaire contrôlé : `f5e407e86be74066cbdd18f1efb9efda7354b33a`. CI principale run `47354253506` réussie; les jobs validation structurelle/pédagogique et tests autonomes Professeur IA sont verts. Étapes Worker IA/accès, JWT, protection devoirs-annales, QUST/Darija-Arabizi, ontologie et régression RAG/professeur terminées en succès.
+- Workflows PostgreSQL découverte Messenger `47354253460`, ملتقى الطلاب `47354253444` et consentement Messenger `47354253538` : tous success. 4/4 workflows vérifiés sur le SHA exact.
+- Rapport : `docs/CONTINUITE_LOT_733_VALIDATION_CI_ORIGINE_RAG.md`.
+- Les tests de routage et origines invalides sont simulés; aucun E2E sur Worker déployé. `RAG_ASSET_ORIGIN` n’est pas configurée dans Cloudflare. Corpus chunks/manifeste/vecteurs toujours vide; aucune ingestion ou génération d’embeddings réels.
+- Aucun changement `main`, fusion, déploiement, configuration Cloudflare/production, Supabase/Auth/RLS/schéma/abonnement/paiement. Les réserves de droits/exposition des 293 PDF et de la sauvegarde intégrale du manuel restent ouvertes.
+- Lot 734 : rédiger une checklist de configuration des origines RAG distinctes preview/production et critères de validation, sans agir sur les paramètres réels ni déployer.
