@@ -1697,3 +1697,11 @@ Lot 624 — construire l'ingestion vectorielle reproductible des seuls chunks au
 - Les tests de routage et origines invalides sont simulés; aucun E2E sur Worker déployé. `RAG_ASSET_ORIGIN` n’est pas configurée dans Cloudflare. Corpus chunks/manifeste/vecteurs toujours vide; aucune ingestion ou génération d’embeddings réels.
 - Aucun changement `main`, fusion, déploiement, configuration Cloudflare/production, Supabase/Auth/RLS/schéma/abonnement/paiement. Les réserves de droits/exposition des 293 PDF et de la sauvegarde intégrale du manuel restent ouvertes.
 - Lot 734 : rédiger une checklist de configuration des origines RAG distinctes preview/production et critères de validation, sans agir sur les paramètres réels ni déployer.
+
+
+### Lot 734 — checklist documentaire origines RAG — 04/12/2026
+- Checklist de revue rédigée : `docs/CONTINUITE_LOT_734_CHECKLIST_ORIGINES_RAG.md`. Elle fixe les contrôles de séparation Worker IA/Worker site par environnement, forme et validation de `RAG_ASSET_ORIGIN`, chemins d’assets, désactivation vectorielle en attendant un corpus réel vérifié, et conditions de prérequis d’un E2E.
+- La checklist est documentaire seulement : aucune variable ou configuration Cloudflare consultée/modifiée, aucun test E2E, fetch prod, déploiement, OCR, ingestion ou embedding réel.
+- Le corpus chunks/manifeste/vecteurs reste vide; les 293 PDF et la sauvegarde complète du manuel demeurent des points de gouvernance à trancher.
+- CI sur le HEAD documentaire antérieur `84233bd49d33497231a921bbeb41490c9f43366f` était queued au contrôle. Les workflows doivent être observés au SHA exact de ce nouvel ajout documentaire avant toute déclaration de validation.
+- Aucun changement `main`, fusion, Supabase/Auth/RLS/schéma/abonnement/paiement, ni production.
