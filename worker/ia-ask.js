@@ -792,9 +792,9 @@ async function fetchAuthorizedCorpusDocument(resource, req, question, env){
     if(env && env.RAG_VECTOR_ENABLED === 'true' && env.AI
        && typeof env.AI.run === 'function' && candidates.length){
       try{
-        const vectorResponse = await const vectorUrl = resolveRagAssetUrl(env, 'corpus_rag_vectors.json');
+        const vectorUrl = resolveRagAssetUrl(env, 'corpus_rag_vectors.json');
         if(!vectorUrl) throw new Error('rag-asset-origin-invalid');
-        fetch(vectorUrl, {
+        const vectorResponse = await fetch(vectorUrl, {
           method:'GET',
           headers:{ 'Authorization':req.headers.get('Authorization') || '', 'Accept':'application/json' },
           redirect:'error', signal:controller.signal
