@@ -1666,3 +1666,15 @@ Lot 624 — construire l'ingestion vectorielle reproductible des seuls chunks au
 - Rapport : `docs/CONTINUITE_LOT_730_ASSETS_RAG_PREVIEW.md` (commit `8b4a5ca045b813d817bdbed92b553a33c34d7414`).
 - Aucun PDF consulté/OCRisé/ingéré, aucun embedding, aucun changement Supabase/Auth/RLS/schéma/abonnement/paiement, aucun changement `main`, aucune fusion ni déploiement. Les blocages de droits/exposition PDF et sauvegarde livre du dépôt public persistent.
 - Lot 731 : définir contrat d'origine assets prod/preview, implémenter tests de configuration fail-closed, puis vérifier CI complète. Ne pas configurer Cloudflare ni exécuter E2E déployé sans autorisation séparée.
+
+
+### Lot 731 — contrat d’origine assets RAG par environnement — 04/12/2026
+- `worker/ia-ask.js` a maintenant `resolveRagAssetUrl(env, filename)`, utilisant la variable `RAG_ASSET_ORIGIN` pour chunks, manifeste et vecteurs. Validation HTTPS stricte, absence de credentials/chemin/query/fragment/port, host Workers.dev seulement; aucune origine de production en fallback depuis preview.
+- Chunks/manifeste sans origine valide → refus fail-closed 503 avant tout fetch asset; URL vecteur non valide → pas de lecture vectorielle (repli lexical).
+- Le Worker de déploiement documente désormais `RAG_ASSET_ORIGIN` comme variable à définir distinctement pour chaque environnement. Aucune variable réelle n’a été configurée dans Cloudflare.
+- Tests ajoutés dans `tests/worker-ai-auth.test.mjs`: origine preview distincte, origine absente, origine HTTP ou hostname non Workers.dev. Le harness fournit une origine de test configurable.
+- Commits code clés : `e0fe775425c557dfd3115c8afe81e99bf5dea302`, `52a1c6809b6dffc8f5de917e9f85304caf47c539`, `2a5762ae50e18e836a2d14af6298afe6ce2ef25c`, `7de0e1088b8e91ce8200f5efad7b5747d377abaa`, `435e56d58b0eb5264177de47a1006989dc565bed`.
+- Rapport : `docs/CONTINUITE_LOT_731_ORIGINE_ASSETS_RAG.md` (commit `761e2ea9e6628e733c854223f8a15de0d9b3739b`).
+- Sur le HEAD code contrôlé `435e56d58b0eb5264177de47a1006989dc565bed`, GitHub n’a retourné ni runs CI ni statuts combinés; ne pas déclarer la validation CI. PR #23 restait ouverte/draft/non fusionnée; 420 commits ahead, 0 behind. `mergeable=false` signalé à cet instant.
+- Aucun changement `main`, fusion, déploiement, configuration Cloudflare, Supabase/Auth/RLS/schéma, abonnement/paiement, OCR, ingestion ou embeddings. Les questions droits/exposition 293 PDF et sauvegarde manuelle restent bloquantes.
+- Lot 732 : exécuter/contrôler CI, étendre test vectoriel avec origine preview et établir checklist d’environnement. Aucun déploiement sans autorisation séparée.
