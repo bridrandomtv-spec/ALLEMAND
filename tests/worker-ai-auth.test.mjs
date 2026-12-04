@@ -1072,7 +1072,7 @@ test('refuse fail-closed les assets RAG si l’origine environnementale est abse
 });
 
 test('rejette une origine RAG non HTTPS ou non Workers.dev', async () => {
-  for(const ragAssetOrigin of ['http://preview-rag-test.workers.dev','https://evil.example']){
+  for(const ragAssetOrigin of ['http://preview-rag-test.workers.dev','https://evil.example','https://user:pass@preview-rag-test.workers.dev','https://preview-rag-test.workers.dev:8443','https://preview-rag-test.workers.dev/assets','https://preview-rag-test.workers.dev?target=prod','https://workers.dev']){
     const h = harness({
       ragAssetOrigin,
       subscriptions:[{ statut:'actif', fin:'2099-12-31T00:00:00Z' }]
