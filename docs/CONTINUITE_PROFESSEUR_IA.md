@@ -1678,3 +1678,13 @@ Lot 624 — construire l'ingestion vectorielle reproductible des seuls chunks au
 - Sur le HEAD code contrôlé `435e56d58b0eb5264177de47a1006989dc565bed`, GitHub n’a retourné ni runs CI ni statuts combinés; ne pas déclarer la validation CI. PR #23 restait ouverte/draft/non fusionnée; 420 commits ahead, 0 behind. `mergeable=false` signalé à cet instant.
 - Aucun changement `main`, fusion, déploiement, configuration Cloudflare, Supabase/Auth/RLS/schéma, abonnement/paiement, OCR, ingestion ou embeddings. Les questions droits/exposition 293 PDF et sauvegarde manuelle restent bloquantes.
 - Lot 732 : exécuter/contrôler CI, étendre test vectoriel avec origine preview et établir checklist d’environnement. Aucun déploiement sans autorisation séparée.
+
+
+### Lot 732 — tests supplémentaires de routage vectoriel et validation d’origine — 04/12/2026
+- Ajout d’un test de routage du fetch `corpus_rag_vectors.json` vers l’origine preview explicitement configurée, lorsque `RAG_VECTOR_ENABLED=true`; le test vérifie l’appel du modèle d’embedding simulé.
+- Extension des tests fail-closed : HTTP, hostname externe, credentials, port, path, query et hostname bare `workers.dev` sont rejetés.
+- Commits tests : `26eeb8ca902eb1b0cdccaad4bd6c36acab34c964`, `61bf6942d1a21356d88c793f6ce006a2b87214fd`.
+- Rapport : `docs/CONTINUITE_LOT_732_TESTS_ORIGINE_VECTORIELLE.md` (commit `3d0c44fbc632d4c564eb1322a978c8360ceecce7`).
+- CI sur HEAD code `61bf6942d1a21356d88c793f6ce006a2b87214fd` : aucun workflow run retourné au contrôle; ne pas considérer les tests comme exécutés/validés. PR #23 toujours draft/open/non merged; GitHub signalait `mergeable=false` et 424 commits ahead, 0 behind.
+- Aucune config Cloudflare ni déploiement, aucune action Supabase/Auth/RLS/schéma/paiement, aucun OCR/ingestion/embedding réel, aucun changement main/fusion. Droits PDF 293 et manuel intégral restent bloquants.
+- Lot 733 : suivre Actions sur HEAD, vérifier les tests IA/RAG au commit exact et corriger les failures avérées; ensuite checklist des vars d’environnement sans toucher Cloudflare.
