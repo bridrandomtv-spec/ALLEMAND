@@ -1750,3 +1750,17 @@ Lot 624 — construire l'ingestion vectorielle reproductible des seuls chunks au
 - Décision requise avant action : confirmer les droits et la rétention, puis autoriser explicitement le retrait/déplacement de la sauvegarde et, si nécessaire, le traitement de l'historique Git. Un simple commit de suppression ne révoquerait pas les anciennes versions publiques.
 - CI du HEAD de départ `61729ebe56d9178c372db11d9319fc31461e489f` : 4/4 workflows pull_request réussis (CI principale + trois PostgreSQL).
 - Aucun fichier supprimé/déplacé, aucune visibilité modifiée, aucune réécriture d'historique, aucun code applicatif changé, aucune production/Supabase modifiée, aucune ingestion ou embedding.
+
+
+---
+
+## Lot 739 — Audit des profils élèves dans les JSON publics (4 décembre 2026)
+
+- Rapport : `docs/CONTINUITE_LOT_739_AUDIT_PROFILS_ELEVES_JSON.md`.
+- L'inventaire Git au HEAD audité confirme 63 fichiers JSON sous `assets/bdd/`.
+- `eleves.json` contient 32 fiches explicitement identifiables comme démonstration (matricules `DZ-DEMO`, courriels sur `demo.invalid`, noms génériques). Le script `prof.js` télécharge ce JSON public ; le stockage local des modifications ne rend pas le fichier initial privé.
+- `live.json` contient 32 profils avec noms arabes, matricules structurés, villes et indicateurs de connexion/participation, sans marqueur explicite de démonstration dans les métadonnées. `live.js` charge directement ce JSON. Leur fictionnalité n'est pas certifiée : risque de confidentialité à lever avant toute publication durable.
+- `parents.json` présente une maquette parentale chargée par `parents.js`, avec identifiants de type P01 et métadonnées de stockage local ; la convention de données synthétiques doit être explicite. Les contacts et moyens de paiement restent soumis aux constats antérieurs.
+- Décision recommandée : confirmer que les profils de `live.json` sont entièrement fictifs. Si oui, les étiqueter explicitement ; sinon, suspendre leur publication et autoriser séparément toute mesure de retrait. Ne pas traiter `localStorage` comme un contrôle d'accès aux JSON statiques.
+- Audit uniquement : aucun profil, JSON, script applicatif ou contrôle d'accès modifié ; aucun changement main, fusion, déploiement, Cloudflare, Supabase/Auth/RLS/schéma/abonnement/paiement, ni réécriture Git.
+- Lot 740 : poursuivre l'inventaire des fixtures et définir une convention explicite de données synthétiques, puis proposer des tests statiques après clarification du statut de `live.json`.
