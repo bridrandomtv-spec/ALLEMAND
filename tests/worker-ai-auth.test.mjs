@@ -195,7 +195,9 @@ function harness(options = {}){
       }
     } } : {}),
     ...(options.cfAiToken ? { CF_AI_TOKEN:'test-token', CF_ACCOUNT_ID:'account-123' } : {}),
-    RAG_VECTOR_ENABLED:options.ragVectorEnabled ? 'true' : 'false'
+    RAG_VECTOR_ENABLED:options.ragVectorEnabled ? 'true' : 'false',
+    RAG_ASSET_ORIGIN:Object.prototype.hasOwnProperty.call(options,'ragAssetOrigin')
+      ? options.ragAssetOrigin : 'https://allemand.brid-randomtv.workers.dev'
   };
   return { context, env, calls, aiCalls, get messages(){ return messages; } };
 }
@@ -1036,6 +1038,52 @@ test('ia.js résout un identifiant PDF et déclenche une recherche naturelle san
   assert.deepEqual(JSON.parse(JSON.stringify(resolvers.search('Explique le Perfekt dans les documents PDF.'))), { type:'corpus_search' });
   assert.deepEqual(JSON.parse(JSON.stringify(resolvers.search('اشرح لي قاعدة Perfekt في الملفات'))), { type:'corpus_search' });
   assert.equal(resolvers.search('Explique le Perfekt.'), null);
+});
+
+test('les assets RAG sont résolus sur l’origine preview configurée, sans appel production', async () => {
+  const previewOrigin = 'https://preview-rag-test.workers.dev';
+  const h = harness({
+    ragAssetOrigin:previewOrigin,
+    subscriptions:[{ statut:'actif', fin:'2099-12-31T00:00:00Z' }]
+  });
+  const response = await h.context.__worker.fetch(request({
+    q:'Explique le Perfekt dans le PDF pdf-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.',
+    resource:{ type:'corpus_document', id:'pdf-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef' }
+  }), h.env);
+  assert.equal(response.status,200);
+  const assetCalls = h.calls.filter(call => /\/assets\/bdd\/corpus_rag_(chunks|manifest|vectors)\.json/.test(call.url));
+  assert.ok(assetCalls.length >= 2);
+  assert.ok(assetCalls.every(call => new URL(call.url).origin === previewOrigin));
+  assert.ok(assetCalls.every(call => !call.url.includes('allemand.brid-randomtv.workers.dev')));
+});
+
+test('refuse fail-closed les assets RAG si l’origine environnementale est absente', async () => {
+  const h = harness({
+    ragAssetOrigin:null,
+    subscriptions:[{ statut:'actif', fin:'2099-12-31T00:00:00Z' }]
+  });
+  const response = await h.context.__worker.fetch(request({
+    q:'Explique le Perfekt dans le PDF pdf-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.',
+    resource:{ type:'corpus_document', id:'pdf-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef' }
+  }), h.env);
+  assert.equal(response.status,503);
+  assert.deepEqual(await response.json(),{ ok:false, err:'access-unavailable' });
+  assert.equal(h.calls.some(call => /\/assets\/bdd\/corpus_rag_(chunks|manifest|vectors)\.json/.test(call.url)),false);
+});
+
+test('rejette une origine RAG non HTTPS ou non Workers.dev', async () => {
+  for(const ragAssetOrigin of ['http://preview-rag-test.workers.dev','https://evil.example']){
+    const h = harness({
+      ragAssetOrigin,
+      subscriptions:[{ statut:'actif', fin:'2099-12-31T00:00:00Z' }]
+    });
+    const response = await h.context.__worker.fetch(request({
+      q:'Explique le Perfekt dans le PDF pdf-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.',
+      resource:{ type:'corpus_document', id:'pdf-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef' }
+    }), h.env);
+    assert.equal(response.status,503);
+    assert.equal(h.calls.some(call => /\/assets\/bdd\/corpus_rag_(chunks|manifest|vectors)\.json/.test(call.url)),false);
+  }
 });
 
 test('un corpus RAG PDF vide ne transmet aucun contexte au modèle', async () => {
