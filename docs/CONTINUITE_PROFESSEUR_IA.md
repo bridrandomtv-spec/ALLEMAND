@@ -1654,3 +1654,15 @@ Lot 624 — construire l'ingestion vectorielle reproductible des seuls chunks au
 - CI sur HEAD `b3366aed` au contrôle : PostgreSQL ملتقى الطلاب run `44898568654` réussi ; consentement Messenger `44898568632` réussi ; découverte Messenger `44898568684` réussie ; CI principale run `44898568637` encore en cours. Ne pas déclarer 4/4 tant que la CI principale n'est pas terminée.
 - Rapport : `docs/CONTINUITE_LOT_729_CARTOGRAPHIE_CONSOMMATEURS_RAG.md` (commit `c4f5284c3c9b3758868ebf3842b2818ab7340a0f`).
 - Aucun code/donnée/infrastructure modifié ; aucun OCR/ingestion/embedding réel ; aucun changement main, aucun déploiement, aucune modification Supabase/Auth/RLS/schéma/abonnement/paiement, aucun retrait de fichiers ni réécriture historique. PR #23 reste ouverte/en brouillon.
+
+
+### Lot 730 — vérification des assets RAG et isolation preview — 04/12/2026
+- CI corrigée : `.github/workflows/deploy.yml` exige désormais `assets/bdd/corpus_rag_vectors.json` en plus des chunks et du manifeste. Commit de code : `14b3a4ab8ad67a08fa1e17c297c1a8f8379bc5db`.
+- Les artefacts vérifiés au HEAD du lot sont vides : chunks 0 document/0 chunk, manifeste 0 document/0 chunk, vecteurs 0 vecteur. Aucun embedding réel ni corpus PDF n'est publié.
+- `wrangler.toml` rattache le Worker site `allemand` à `src/site-worker.js`, avec binding `ASSETS` pour le répertoire `./`. `src/site-worker.js` protège les chemins RAG incluant le vecteur.
+- Le workflow `.github/workflows/deploy.yml` est CI seulement (permission `contents: read`, pas de job deploy ni permissions Pages/OIDC). La liste d'assets sert à la vérification de présence; elle ne réalise pas un déploiement.
+- L'IA Worker distinct lit encore les artefacts par URL absolue de production `https://allemand.bridrandomtv.workers.dev/assets/bdd/...`. Un remplacement par `req.url`/URL relative serait incorrect puisque ce Worker IA n'est pas le Worker de site et ne partage pas son binding `ASSETS`.
+- L'isolation preview reste un risque ouvert : il faut une origine d'assets par environnement ou un binding/proxy authentifié, avec hôte HTTPS validé et fail-closed sans fallback vers production. Pas de variables Cloudflare, bindings, secrets ou déploiement modifiés dans ce lot.
+- Rapport : `docs/CONTINUITE_LOT_730_ASSETS_RAG_PREVIEW.md` (commit `8b4a5ca045b813d817bdbed92b553a33c34d7414`).
+- Aucun PDF consulté/OCRisé/ingéré, aucun embedding, aucun changement Supabase/Auth/RLS/schéma/abonnement/paiement, aucun changement `main`, aucune fusion ni déploiement. Les blocages de droits/exposition PDF et sauvegarde livre du dépôt public persistent.
+- Lot 731 : définir contrat d'origine assets prod/preview, implémenter tests de configuration fail-closed, puis vérifier CI complète. Ne pas configurer Cloudflare ni exécuter E2E déployé sans autorisation séparée.
