@@ -1764,3 +1764,19 @@ Lot 624 — construire l'ingestion vectorielle reproductible des seuls chunks au
 - Décision recommandée : confirmer que les profils de `live.json` sont entièrement fictifs. Si oui, les étiqueter explicitement ; sinon, suspendre leur publication et autoriser séparément toute mesure de retrait. Ne pas traiter `localStorage` comme un contrôle d'accès aux JSON statiques.
 - Audit uniquement : aucun profil, JSON, script applicatif ou contrôle d'accès modifié ; aucun changement main, fusion, déploiement, Cloudflare, Supabase/Auth/RLS/schéma/abonnement/paiement, ni réécriture Git.
 - Lot 740 : poursuivre l'inventaire des fixtures et définir une convention explicite de données synthétiques, puis proposer des tests statiques après clarification du statut de `live.json`.
+
+
+---
+
+## Lot 740 — Audit des PDF publics et des contrôles d'accès (4 décembre 2026)
+
+- Rapport : `docs/CONTINUITE_LOT_740_AUDIT_PDF_ET_GARDES.md`.
+- Dépôt GitHub toujours public au HEAD audité `363d582433edb4c42f004e5ff9e459ae984690c2`.
+- Arbre Git : 293 PDF, dont 264 sous `docs/archive/documents/` et 29 à la racine (tous au motif `dzexams-*.pdf`). Les règles `.assetsignore` excluent ces chemins du bundle Cloudflare mais ne protègent pas le dépôt public GitHub.
+- Inventaire `docs/inventaire_pdf_droits.csv` : 293 lignes, 293 chemins rapprochés, 0 droit confirmé, 293 non confirmés, 0 compagnon attendu présent. Aucun droit n'est inféré.
+- `src/site-worker.js` applique JWT + contrôle RLS aux ressources JSON/scripts payants listés dans `PROT`. Les PDF ne sont pas servis par ce Worker car exclus du bundle ; ils restent néanmoins dans GitHub public. Les tests du catalogue et du Worker ne peuvent pas restreindre les objets GitHub.
+- Le validateur des droits PDF échoue fermé : PDF présent, chemin compagnon exact, confirmation CSV et JSON, licence autorisée et concordante. Les tests couvrent les principaux cas négatifs.
+- Conclusion : ne pas lancer OCR/ingestion/embeddings. La décision bloquante est la confirmation des droits et la stratégie de publication/stockage des PDF et du manuel complet signalé au Lot 738.
+- Aucun fichier de contenu modifié, aucune suppression/déplacement, aucun changement de visibilité, aucune réécriture Git, aucun merge/deploy/main/Cloudflare/Supabase/Auth/RLS/schéma/abonnement/paiement.
+- CI 4/4 réussie sur le HEAD d'entrée `363d582...`. La nouvelle documentation déclenchera une CI à revérifier sur le nouveau HEAD.
+- Lot 741 : construire une matrice de remédiation par emplacement (Git, bundle, Worker, stockage privé) et préparer les vérifications E2E Preview JWT, sans appliquer de mesure destructive ou de changement de visibilité sans autorisation.
