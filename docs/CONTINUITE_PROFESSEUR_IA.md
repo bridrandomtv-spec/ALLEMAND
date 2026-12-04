@@ -1714,3 +1714,11 @@ Lot 624 — construire l'ingestion vectorielle reproductible des seuls chunks au
 - Restent des décisions bloquantes : droits/exposition des 293 PDF et sauvegarde complète du manuel dans dépôt public, visibilité/historique du dépôt, éléments de provenance et données/fixtures antérieurement inventoriés. Ces points ne peuvent être éliminés par la CI verte.
 - Restent en préparation : configuration distincte `RAG_ASSET_ORIGIN` après autorisation, E2E en preview réel, solution ou acceptation documentée du risque de publication non atomique chunks/manifeste (Lot 728), validation d'un corpus non vide/licencié avant ingestion.
 - Aucun déploiement ou configuration Cloudflare, aucune fusion/changement main, aucun changement Supabase/Auth/RLS/schéma/abonnement/paiement, aucune suppression/privatisation/réécriture Git, aucun OCR/ingestion/embedding réel.
+
+
+### Lot 736 — audit artefacts et publication RAG — 04/12/2026
+- Lecture GitHub des artefacts chunks/manifeste/vecteurs : respectivement 0 document/0 chunk, compteurs manifeste 0/0, 0 vecteur. Les fichiers sont vides de corpus réel.
+- Revue en lecture seule des scripts d’ingestion et vectorisation : droits companion + inventaire confirmés obligatoires; hash et validation de cohérence avant embeddings; vector-builder dry-run par défaut, exécution protégée par options explicites et credentials; output vecteurs en remplacement atomique d’un fichier unique.
+- Risque encore présent dans `tools/ingest_corpus_rag.py` : chunks puis manifeste remplacés par deux opérations distinctes. Une interruption entre elles peut laisser deux générations désynchronisées. Les contrôles de hash sont fail-closed mais peuvent causer une indisponibilité. Aucun test de fault-injection explicite de cette fenêtre n’a été trouvé dans `tests/test_ingest_corpus_rag.py`.
+- Rapport : `docs/CONTINUITE_LOT_736_AUDIT_PUBLICATION_RAG.md`. Recommandation : architecture génération immuable + pointeur actif atomique, ou acceptation explicite du risque avant ingestion réelle; examiner les consommateurs Worker avant modification de format.
+- Audit uniquement; aucun test fault-injection exécuté, aucun PDF/OCR/ingestion/embedding, aucune API Workers AI, aucun réglage Cloudflare/déploiement, aucune fusion/changement main, aucune action Supabase/Auth/RLS/schéma/paiement.
