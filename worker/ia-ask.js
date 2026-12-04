@@ -8,6 +8,18 @@
 const ORIGINS = ['https://allemand.brid-randomtv.workers.dev',
                  'https://bridrandomtv-spec.github.io',
                  'https://design-prototypes-67-74-alignment-allemand.brid-randomtv.workers.dev'];
+/* Assets documentaires isolés par environnement. Refus strict sans fallback prod. */
+function resolveRagAssetUrl(env, filename){
+  const configured = env && env.RAG_ASSET_ORIGIN;
+  if(typeof configured !== 'string' || !configured) return null;
+  try{
+    const origin = new URL(configured);
+    if(origin.protocol !== 'https:' || origin.username || origin.password
+       || origin.pathname !== '/' || origin.search || origin.hash || origin.port
+       || origin.hostname === 'workers.dev' || !origin.hostname.endsWith('.workers.dev')) return null;
+    return new URL('/assets/bdd/' + filename, origin.origin).toString();
+  }catch(e){ return null; }
+}
 let HITS = [];
 const MODELS = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast',
   '@cf/meta/llama-4-scout-17b-16e-instruct',
@@ -629,6 +641,9 @@ async function fetchAuthorizedCorpusDocument(resource, req, question, env){
        || typeof resource.id !== 'string' || !/^pdf-[a-f0-9]{64}$/.test(resource.id)))){
     return { ok:false, status:400, error:'invalid-resource' };
   }
+  const chunksUrl = resolveRagAssetUrl(env, 'corpus_rag_chunks.json');
+  const manifestUrl = resolveRagAssetUrl(env, 'corpus_rag_manifest.json');
+  if(!chunksUrl || !manifestUrl) return { ok:false, status:503, error:'access-unavailable' };
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 7000);
   try{
