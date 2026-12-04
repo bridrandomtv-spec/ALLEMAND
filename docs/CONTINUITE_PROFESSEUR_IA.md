@@ -1817,3 +1817,20 @@ Lot 624 — construire l'ingestion vectorielle reproductible des seuls chunks au
 - Les tests `site-worker-content-guard.test.mjs` couvrent les chemins protégés existants, JWT et simulation RLS, mais ne testent pas la couverture exhaustive des ressources premium, les chemins BAC, les livres 2AS ou la transmission JWT des chargeurs 3AS.
 - Aucune modification applicative/données, aucun test d'exploitation réel, aucune consultation de secrets/variables, aucun accès production, aucun changement Supabase/Auth/RLS/schéma, aucune suppression/déplacement, aucun merge ni déploiement.
 - Lot 743 proposé : audit exhaustif de cohérence `access_config / ACCESS / routes UI / PROT`, classification des JSON publics et préparation de tests locaux non destructifs. Correctifs séparés à soumettre à autorisation.
+
+
+---
+
+## Lot 743 — Cohérence des droits, chargeurs et protections Worker (4 décembre 2026)
+
+- Rapport : `docs/CONTINUITE_LOT_743_COHERENCE_ACCES.md`.
+- HEAD audité à l'entrée : `ab5fe15c629785705db054bc4cda8700e0f9785c`. PR #23 ouverte, brouillon, non fusionnée.
+- CI sur ce HEAD : 4/4 workflows `success` (runs `47399751414`, `47399751440`, `47399751422`, `47399751556`).
+- Écart P1 BAC confirmé statiquement : `bac.json` (79 fiches) et `bac_archive.json` (68 fiches) sont chargés directement par `bdd.js`/`examen.js`, ne figurent pas dans `PROT`, et `examen.js` ne contrôle pas `ACCESS.canAccessBac()`. Provenance des deux banques toujours non vérifiée.
+- Écart P1 livres 2AS : `access_config.json` annonce seulement deux séances gratuites de l'unité 1 et impose CONTENT-1 pour le reste ; pourtant `buch.js`/ `rag.js` chargent sans JWT `buch_2as.json`, `buch_l2.json`, `buch_l3.json`, chemins absents de `PROT`. `buch_2as.json` embarque notamment 4 textes, 17 entrées de vocabulaire, 6 tableaux et 71 exercices. `canAccessUnit()` ouvre l'unité entière dès qu'une séance gratuite y existe : contrat de gratuité à corriger.
+- Écart de fonctionnement 3AS : les fichiers `buch_3as_l4.json` à `buch_3as_l8.json` sont protégés par `PROT`, mais le chargeur `buch.js` ne transmet pas de JWT ; risque de 401/403 pour les abonnés.
+- Biblio : 8 sources chargées par `biblio.js`; seules `devoirs.json` et `traductions_livre.json` sont dans `PROT`. Les autres sources (grammaire, corpus index, darja, sharh, multimatieres, index pages) doivent être classées. Mesures : 86 fiches grammaire, 490 entrées corpus index, 98 entrées darja, 1 213 entrées multimatieres. `buch_pages.json` ne contient que 5 corps libres non vides ; 207 pages verrouillées sont vides. `buch3as_pages.json` est un index sans corps des pages verrouillées.
+- Confidentialité P1 : `plan_projet.json` est chargé publiquement par `projet.js` malgré la métadonnée « Document confidentiel » ; le JSON contient coordonnées de contact et éléments stratégiques.
+- Risque de course de configuration : `access.js` appelle `loadCfg()` sans attendre ; avant résolution de `access_config.json`, `canAccessView()` voit une liste `paid_views` vide. Appelants à inventorier et refus fermé à prévoir.
+- Aucun correctif applicatif ou de contenu appliqué. Aucun test production, aucune consultation de secrets/variables, aucune écriture Supabase/Auth/RLS/schéma, aucun OCR/ingestion/embedding, aucune suppression/déplacement, aucun changement de visibilité/historique, aucun merge ni déploiement.
+- Lot 744 proposé : tests locaux automatiques de cohérence `access_config → ACCESS → chargeurs → PROT`, puis plan de correction séparé soumis à autorisation.
