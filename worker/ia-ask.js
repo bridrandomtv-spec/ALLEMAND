@@ -4,6 +4,8 @@
      (ou secrets CF_AI_TOKEN + CF_ACCOUNT_ID si pas de liaison)
    → Deploy → copier l'URL (https://ia-ask.XXX.workers.dev)
    → la coller dans assets/bdd/config.json → "ia_proxy"
+   → configurer la variable RAG_ASSET_ORIGIN (origine HTTPS du Worker site, ex. https://allemand.brid-randomtv.workers.dev)
+     avec une origine propre à chaque environnement ; preview ne doit jamais réutiliser l'origine production.
    Sécurité : aucune clé dans le code ; CORS limité à tes origines ; quota 20 req/min. */
 const ORIGINS = ['https://allemand.brid-randomtv.workers.dev',
                  'https://bridrandomtv-spec.github.io',
