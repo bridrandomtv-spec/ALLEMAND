@@ -1780,3 +1780,21 @@ Lot 624 — construire l'ingestion vectorielle reproductible des seuls chunks au
 - Aucun fichier de contenu modifié, aucune suppression/déplacement, aucun changement de visibilité, aucune réécriture Git, aucun merge/deploy/main/Cloudflare/Supabase/Auth/RLS/schéma/abonnement/paiement.
 - CI 4/4 réussie sur le HEAD d'entrée `363d582...`. La nouvelle documentation déclenchera une CI à revérifier sur le nouveau HEAD.
 - Lot 741 : construire une matrice de remédiation par emplacement (Git, bundle, Worker, stockage privé) et préparer les vérifications E2E Preview JWT, sans appliquer de mesure destructive ou de changement de visibilité sans autorisation.
+
+
+---
+
+## Lot 741 — Matrice de remédiation GitHub / Cloudflare / Worker / stockage (4 décembre 2026)
+
+- Rapport : `docs/CONTINUITE_LOT_741_MATRICE_REMEDIATION_STOCKAGE.md`.
+- PR #23 au HEAD d'entrée : ouverte, en brouillon, non fusionnée, mergeable ; base `main`.
+- CI sur le HEAD d'entrée `a540be5ec36458f84a91df991ea6abcd4b09f0cb` : 4/4 workflows `success` (CI principale + PostgreSQL ملتقى الطلاب + découverte Messenger + consentement Messenger).
+- Vérification statique de `wrangler.toml` : répertoire d'actifs `./`, binding `ASSETS`. `.assetsignore` exclut `docs/archive`, `dzexams-*.pdf` et `docs/private`. Cela concerne le bundle Cloudflare et ne protège aucun objet du dépôt GitHub public.
+- `src/site-worker.js` applique JWT + lecture RLS existante à la liste explicite `PROT` (scripts et JSON payants/RAG). Les PDF ne figurent pas dans cette liste puisqu'ils sont exclus du bundle ; leur présence dans GitHub public reste un risque indépendant.
+- Les tests Worker vérifient chemins encodés, JWT, refus/autorisation RLS et fail-closed, mais restent des simulations REST ; aucun E2E avec session réelle n'est démontré.
+- `worker/ia-ask.js` valide strictement la forme de `RAG_ASSET_ORIGIN` et ne prévoit pas de fallback automatique production. La valeur effective des variables Cloudflare par environnement n'a pas été consultée.
+- Aucun stockage privé documentaire authentifié n'a été établi comme opérationnel. Le rapport le traite comme une cible d'architecture à décider, pas comme une capacité existante.
+- Matrice de remédiation : GitHub public (décision de droits/visibilité/historique), bundle Cloudflare (preuve build/Preview), Worker (couverture des chemins sensibles), origine RAG (séparation réelle des environnements), stockage privé (architecture et permissions), pipeline RAG (droits et publication atomique).
+- CI verte ne lève pas les blocages de gouvernance : 293 PDF sans droits confirmés dans l'inventaire audité et sauvegarde complète du manuel présente dans le dépôt public.
+- Actions non effectuées : aucune suppression/déplacement de fichier, aucun changement de visibilité, aucune réécriture Git, aucun merge, aucun déploiement, aucun accès aux variables Cloudflare réelles, aucun changement Supabase/Auth/RLS/schéma/abonnement/paiement, aucun OCR/ingestion/embedding.
+- Orientation de travail : maintenir les audits et la préparation documentaire jusqu'en 2027. Lot 742 proposé : matrice exhaustive des routes sensibles `chemin → livraison → garde → test`, sans changement applicatif.
