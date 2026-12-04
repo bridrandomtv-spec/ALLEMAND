@@ -1798,3 +1798,22 @@ Lot 624 — construire l'ingestion vectorielle reproductible des seuls chunks au
 - CI verte ne lève pas les blocages de gouvernance : 293 PDF sans droits confirmés dans l'inventaire audité et sauvegarde complète du manuel présente dans le dépôt public.
 - Actions non effectuées : aucune suppression/déplacement de fichier, aucun changement de visibilité, aucune réécriture Git, aucun merge, aucun déploiement, aucun accès aux variables Cloudflare réelles, aucun changement Supabase/Auth/RLS/schéma/abonnement/paiement, aucun OCR/ingestion/embedding.
 - Orientation de travail : maintenir les audits et la préparation documentaire jusqu'en 2027. Lot 742 proposé : matrice exhaustive des routes sensibles `chemin → livraison → garde → test`, sans changement applicatif.
+
+
+---
+
+## Lot 742 — Inventaire routes sensibles et contrôles d'accès (4 décembre 2026)
+
+- Rapport : `docs/CONTINUITE_LOT_742_INVENTAIRE_ROUTES_SENSIBLES.md`.
+- HEAD d'entrée audité : `0337a9ed5acd61fffd53ae88ca8be687221c5c85`.
+- CI sur le HEAD d'entrée : 4/4 workflows `success` (CI principale + 3 suites PostgreSQL).
+- PR #23 restée ouverte, en brouillon et non fusionnée.
+- Écart P1 BAC : `access.js` expose `ACCESS.canAccessBac()` côté client, mais `bac.json` et `bac_archive.json` ne sont pas dans la liste `PROT`. `bdd.js` et `examen.js` les chargent directement ; le contrôle UI n'est pas une garde serveur. Risque de récupération directe des JSON si les ressources sont réservées. Pas d'essai réel d'exploitation.
+- Écart P1 CONTENT-1 : `access_config.json` déclare que le reste des livres doit être servi via Worker + RLS. Pourtant `buch.js` et `rag.js` chargent `buch_2as.json`, `buch_l2.json`, `buch_l3.json` sans JWT, et ces chemins ne sont pas couverts par `PROT`.
+- Écart de fonctionnement 3AS : `buch_3as_l4.json` à `buch_3as_l8.json` sont couverts par `PROT`, mais les chargeurs inspectés ne transmettent pas de JWT ; risque de 401/403.
+- Confidentialité P1 : `assets/bdd/plan_projet.json` est chargé par `projet.js` depuis le bundle public alors que ses métadonnées le qualifient de document confidentiel et qu'il contient des contacts/éléments de stratégie.
+- Lot 739 reconfirmé : `live.json` publie 32 fiches avec noms, matricules, villes et indicateurs de présence/connexion sans marqueur explicite de dataset fictif ; `parents.json` comporte des identifiants DZ-DEMO et des métadonnées de démonstration ; `eleves.json` porte des identifiants DZ-DEMO.
+- `config.json` est publiquement chargé par `billing.js` et `paywall.js` et contient les coordonnées de paiement CCP/BaridiMob ; publication possiblement intentionnelle, à confirmer.
+- Les tests `site-worker-content-guard.test.mjs` couvrent les chemins protégés existants, JWT et simulation RLS, mais ne testent pas la couverture exhaustive des ressources premium, les chemins BAC, les livres 2AS ou la transmission JWT des chargeurs 3AS.
+- Aucune modification applicative/données, aucun test d'exploitation réel, aucune consultation de secrets/variables, aucun accès production, aucun changement Supabase/Auth/RLS/schéma, aucune suppression/déplacement, aucun merge ni déploiement.
+- Lot 743 proposé : audit exhaustif de cohérence `access_config / ACCESS / routes UI / PROT`, classification des JSON publics et préparation de tests locaux non destructifs. Correctifs séparés à soumettre à autorisation.
