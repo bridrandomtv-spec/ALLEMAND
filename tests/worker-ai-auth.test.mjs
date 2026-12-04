@@ -1142,6 +1142,33 @@ test('le Worker recherche naturellement dans tous les PDF autorisés sans identi
   assert.doesNotMatch(h.messages[1].content, /Unberechtigtes Dokument|Document utilisateur/);
 });
 
+test('la récupération des vecteurs RAG reste sur l’origine preview configurée', async () => {
+  const previewOrigin = 'https://preview-rag-vectors-test.workers.dev';
+  const documentId = 'pdf-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+  const h = harness({
+    ragVectorEnabled:true,
+    ragAssetOrigin:previewOrigin,
+    subscriptions:[{ statut:'actif', fin:'2099-12-31T00:00:00Z' }],
+    corpusVectorData:{
+      version:1, model:'@cf/google/embeddinggemma-2', dimensions:256,
+      normalization:'l2',
+      vectors:[
+        { chunk_id:documentId+'-p1-c0', document_id:documentId, embedding:[1,...new Array(255).fill(0)] },
+        { chunk_id:documentId+'-p2-c0', document_id:documentId, embedding:[0,1,...new Array(254).fill(0)] }
+      ]
+    }
+  });
+  const response = await h.context.__worker.fetch(request({
+    q:'Perfekt haben sein Partizip II',
+    resource:{ type:'corpus_search' }
+  }), h.env);
+  assert.equal(response.status,200);
+  const vectorCalls = h.calls.filter(call => call.url.includes('/assets/bdd/corpus_rag_vectors.json'));
+  assert.equal(vectorCalls.length,1);
+  assert.equal(new URL(vectorCalls[0].url).origin,previewOrigin);
+  assert.ok(h.aiCalls.some(call => call.model === '@cf/google/embeddinggemma-2'));
+});
+
 test('la recherche vectorielle refuse un manifeste source différent et retombe sur BM25', async () => {
   const h = harness({
     ragVectorEnabled:true,
