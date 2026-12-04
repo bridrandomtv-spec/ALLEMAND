@@ -647,7 +647,7 @@ async function fetchAuthorizedCorpusDocument(resource, req, question, env){
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 7000);
   try{
-    const response = await fetch('https://allemand.brid-randomtv.workers.dev/assets/bdd/corpus_rag_chunks.json', {
+    const response = await fetch(chunksUrl, {
       method:'GET',
       headers:{ 'Authorization':req.headers.get('Authorization') || '', 'Accept':'application/json' },
       redirect:'error', signal:controller.signal
@@ -658,7 +658,7 @@ async function fetchAuthorizedCorpusDocument(resource, req, question, env){
     const raw = await readTextLimited(response, 1500000);
     if(!raw) return { ok:false, status:503, error:'access-unavailable' };
     /* Le manifeste est le marqueur de cohérence du couple publié. */
-    const manifestResponse = await fetch('https://allemand.brid-randomtv.workers.dev/assets/bdd/corpus_rag_manifest.json', {
+    const manifestResponse = await fetch(manifestUrl, {
       method:'GET',
       headers:{ 'Authorization':req.headers.get('Authorization') || '', 'Accept':'application/json' },
       redirect:'error', signal:controller.signal
@@ -792,7 +792,9 @@ async function fetchAuthorizedCorpusDocument(resource, req, question, env){
     if(env && env.RAG_VECTOR_ENABLED === 'true' && env.AI
        && typeof env.AI.run === 'function' && candidates.length){
       try{
-        const vectorResponse = await fetch('https://allemand.brid-randomtv.workers.dev/assets/bdd/corpus_rag_vectors.json', {
+        const vectorResponse = await const vectorUrl = resolveRagAssetUrl(env, 'corpus_rag_vectors.json');
+        if(!vectorUrl) throw new Error('rag-asset-origin-invalid');
+        fetch(vectorUrl, {
           method:'GET',
           headers:{ 'Authorization':req.headers.get('Authorization') || '', 'Accept':'application/json' },
           redirect:'error', signal:controller.signal
